@@ -29,7 +29,7 @@ $run.seats
 $run.rerunActions.Count
 ```
 
-The [test script](Test-IdentityLab.ps1) checks the exact action order and the complete resulting records, including fields outside the managed roles. It also exercises six blocked scenarios. The [planner](Invoke-IdentityLab.ps1) works on a copy. The checked-in roster stays unchanged.
+The [test script](Test-IdentityLab.ps1) checks all 12 actions in order and compares every resulting record against the expected state. Six blocked scenarios and nine malformed rosters must return no actions. Role policies require a Boolean `licensed` value and one group identifier per directory. Surrounding whitespace in identifiers is rejected. The [planner](Invoke-IdentityLab.ps1) works on a copy. The checked-in roster stays unchanged.
 
 | Checkpoint | Expected evidence |
 | --- | --- |
@@ -49,7 +49,9 @@ dotnet build contracts -c Release --no-restore
 pwsh -NoProfile -File ./Invoke-IdentityLab.ps1 | dotnet run --project contracts --no-build -c Release
 ```
 
-The [verifier](contracts/Program.cs) checks the AD distinguished names, group membership changes and account flags in .NET directory request objects. It also builds Microsoft Graph SDK requests for membership and license changes and checks their paths, HTTP methods and bodies. The [workflow](.github/workflows/identity.yml) checks the current exercise against the saved example on Windows Server 2022 and Ubuntu, then tests whether the verifier rejects an incomplete plan.
+The [verifier](contracts/Program.cs) checks the AD distinguished names, group membership changes and account flags in .NET directory request objects. It also builds Microsoft Graph SDK requests for membership and license changes and checks their paths, HTTP methods and bodies. It requires at least one request of each of the eight action types. The PowerShell tests above check the precise assignments and sequence.
+
+The [workflow](.github/workflows/identity.yml) compares the result with the saved example on Windows Server 2022 and Ubuntu, then removes the license release to check that the verifier rejects the missing action type.
 
 ## What the exercise models
 

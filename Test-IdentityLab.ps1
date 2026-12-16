@@ -8,9 +8,9 @@ function Assert($Condition, $Description) {
     if (!$Condition) { throw "Failed: $Description" }
 }
 
-function Invoke-Case($Name, $ExpectedExit) {
-    $scriptFile = Join-Path $PSScriptRoot 'Invoke-IdentityLab.ps1'
-    $lines = & pwsh -NoProfile -File $scriptFile -Scenario $Name
+function Invoke-Case($Name, $ExpectedExit, $Root = $PSScriptRoot, $Scenario = $Name) {
+    $scriptFile = Join-Path $Root 'Invoke-IdentityLab.ps1'
+    $lines = & pwsh -NoProfile -File $scriptFile -Scenario $Scenario
     Assert ($LASTEXITCODE -eq $ExpectedExit) "$Name exit code"
     $json = $lines -join "`n"
     Assert ($json.TrimStart().StartsWith('{')) "$Name object"
@@ -97,8 +97,37 @@ try {
         Assert ($result.error -ceq $failures[$case] -and !$result.verified) "$case reason"
         Assert ($result.actions.Count -eq 0 -and 'state' -notin $result.psobject.Properties.Name) "$case rollback"
     }
+    # Exercise invalid policies and IDs without modifying the checked-in roster.
+    $invalid = [ordered]@{
+        StringLicense = { $copy.roles.Production.licensed = 'false' }
+        NullLicense = { $copy.roles.Production.licensed = $null }
+        MissingLicense = { $copy.roles.Production.psobject.Properties.Remove('licensed') }
+        EmptyAdGroup = { $copy.roles.Production.adGroup = @() }
+        EmptyCloudGroup = { $copy.roles.Production.cloudGroup = @() }
+        NullGroup = { $copy.roles.Production.adGroup = $null }
+        MissingGroup = { $copy.roles.Production.psobject.Properties.Remove('cloudGroup') }
+        PaddedId = { $copy.roster[0].cloudId = $copy.roster[1].cloudId + ' ' }
+        PaddedSeat = { $copy.prior.cloud[1].directLicenses[0] += ' ' }
+    }
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ('identity-lab-' + [guid]::NewGuid().ToString('N'))
+    $created = New-Item -ItemType Directory -Path $temp
+    try {
+        $data = $created.CreateSubdirectory('data')
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Invoke-IdentityLab.ps1') -Destination $temp
+        foreach ($case in $invalid.Keys) {
+            $copy = $raw | ConvertFrom-Json
+            & $invalid[$case]
+            ConvertTo-CompactJson $copy | Set-Content -LiteralPath (Join-Path $data.FullName 'roster.json')
+            $result = Invoke-Case $case 1 -Root $temp -Scenario Default
+            Assert ($result.error -and $result.verified -is [bool] -and !$result.verified) "$case blocked"
+            Assert ($result.actions.Count -eq 0 -and 'state' -notin $result.psobject.Properties.Name) "$case rollback"
+        }
+    }
+    finally {
+        Remove-Item -LiteralPath $created.FullName -Recurse -Force
+    }
     Assert ((Get-Content -Raw (Join-Path $PSScriptRoot 'data/roster.json')) -ceq $raw) 'fixture unchanged'
-    'PASS: 12 ordered actions, complete state, seats, convergence and 6 failure cases'
+    'PASS: 12 ordered actions, complete state, seats, convergence and 6 failure cases plus 9 invalid rosters'
     exit 0
 }
 catch {

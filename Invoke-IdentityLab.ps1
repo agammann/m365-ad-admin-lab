@@ -9,6 +9,7 @@ function Assert-Unique($Values) {
         if ($v -isnot [string] -or !$v.Trim() -or $seen.ContainsKey($v)) {
             throw 'Duplicate or missing identifier'
         }
+        if ($v -cne $v.Trim()) { throw 'Identifier has surrounding whitespace' }
         $seen[$v] = $true
     }
 }
@@ -176,6 +177,15 @@ function Invoke-Reconciliation($InputState) {
 
 try {
     $lab = Get-Content -Raw (Join-Path $PSScriptRoot 'data/roster.json') | ConvertFrom-Json
+    # Check each binding before member enumeration can flatten array values.
+    foreach ($entry in $lab.roles.psobject.Properties) {
+        $role = $entry.Value
+        if (!$role -or !$role.psobject.Properties['licensed'] -or $role.licensed -isnot [bool] -or
+            !$role.psobject.Properties['adGroup'] -or $role.adGroup -isnot [string] -or
+            !$role.psobject.Properties['cloudGroup'] -or $role.cloudGroup -isnot [string]) {
+            throw 'Invalid role policy'
+        }
+    }
     $roles = $lab.roles.psobject.Properties.Value
     $adGroups = @($roles.adGroup)
     $cloudGroups = @($roles.cloudGroup)
