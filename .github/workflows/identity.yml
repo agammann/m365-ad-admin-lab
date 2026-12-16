@@ -1,0 +1,95 @@
+name: Identity lab
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Practice case to show in the run summary
+        type: choice
+        default: Default
+        options: [Default, NoSeats, Duplicate, BadLocation, Unsynced, Mismatch, Inactive]
+
+permissions:
+  contents: read
+
+jobs:
+  exercise:
+    name: Exercise and validate on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check staff changes and blocked scenarios
+        run: pwsh -NoProfile -File ./Test-IdentityLab.ps1
+      - name: Compare the actual run with the published example
+        run: |
+          $report = pwsh -NoProfile -File ./Invoke-IdentityLab.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Exercise failed' }
+          $file = Join-Path $env:RUNNER_TEMP 'observed.json'
+          $report | Set-Content -LiteralPath $file -Encoding utf8
+          $report
+          python -c "import json,sys,pathlib; read = lambda p: json.loads(pathlib.Path(p).read_text(encoding='utf-8-sig')); sys.exit(0 if read(sys.argv[1]) == read('example.json') else 'Unexpected change in the recorded exercise')" $file
+          if ($LASTEXITCODE -ne 0) { throw 'Example mismatch' }
+          $actions = ($report -join [Environment]::NewLine | ConvertFrom-Json).actions
+          @(
+            '## Verified staff changes'
+            ''
+            '| Planned action | Count |'
+            '| --- | ---: |'
+            $actions | Group-Object kind | Sort-Object Name | ForEach-Object { "| $($_.Name) | $($_.Count) |" }
+            ''
+            "The default plan contains $($actions.Count) changes. No directory or tenant was contacted."
+          ) | Add-Content $env:GITHUB_STEP_SUMMARY
+      - name: Show the selected practice case
+        env:
+          SCENARIO: ${{ inputs.scenario || (matrix.os == 'windows-2022' && 'NoSeats') || 'Default' }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $raw = pwsh -NoProfile -File ./Invoke-IdentityLab.ps1 -Scenario $env:SCENARIO
+          $code = $LASTEXITCODE
+          $demo = ($raw -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($env:SCENARIO -eq 'Default') {
+            if ($code -ne 0 -or !$demo.verified) { throw 'Expected a complete plan' }
+            $status = "Verified $($demo.actions.Count) changes. The second pass planned $($demo.rerunActions.Count) actions."
+          } else {
+            if ($code -ne 1 -or $demo.verified -or $demo.actions.Count -ne 0 -or !$demo.error) {
+              throw 'Expected a blocked plan'
+            }
+            $status = "Blocked with zero actions. The planner reported $($demo.error)."
+          }
+          "### Practice case · $env:SCENARIO" | Add-Content $env:GITHUB_STEP_SUMMARY
+          $status | Add-Content $env:GITHUB_STEP_SUMMARY
+          exit 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore pinned packages
+        run: dotnet restore contracts --locked-mode
+      - name: Compile the request verifier
+        run: dotnet build contracts --no-restore -c Release
+      - name: Verify requests built from this run
+        run: |
+          Get-Content (Join-Path $env:RUNNER_TEMP 'observed.json') -Raw |
+            dotnet run --no-build -c Release --project contracts
+      - name: Reject a plan with missing license actions
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $copy = Get-Content (Join-Path $env:RUNNER_TEMP 'observed.json') -Raw | ConvertFrom-Json
+          $copy.actions = @($copy.actions | Where-Object kind -ne 'LicenseRemove')
+          $message = $copy | ConvertTo-Json -Depth 50 | dotnet run --no-build -c Release --project contracts 2>&1
+          if ($LASTEXITCODE -ne 1 -or "$message" -notmatch 'Missing kinds: LicenseRemove') {
+            throw "Unexpected verifier result: $message"
+          }
+          Write-Host 'Confirmed rejection of incomplete exercise'
+          exit 0

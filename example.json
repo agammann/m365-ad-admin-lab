@@ -1,0 +1,251 @@
+{
+  "actions": [
+    {
+      "kind": "AdCreate",
+      "user": "CN=Casey Park,OU=Staff,DC=venue,DC=example",
+      "target": "casey@venue.example"
+    },
+    {
+      "kind": "AdGroupAdd",
+      "user": "CN=Casey Park,OU=Staff,DC=venue,DC=example",
+      "target": "CN=Box Office,OU=Groups,DC=venue,DC=example"
+    },
+    {
+      "kind": "AdGroupRemove",
+      "user": "CN=Jules Reed,OU=Staff,DC=venue,DC=example",
+      "target": "CN=Box Office,OU=Groups,DC=venue,DC=example"
+    },
+    {
+      "kind": "AdGroupAdd",
+      "user": "CN=Jules Reed,OU=Staff,DC=venue,DC=example",
+      "target": "CN=Production,OU=Groups,DC=venue,DC=example"
+    },
+    {
+      "kind": "AdDisable",
+      "user": "CN=Sam Cruz,OU=Staff,DC=venue,DC=example",
+      "target": ""
+    },
+    {
+      "kind": "AdGroupRemove",
+      "user": "CN=Sam Cruz,OU=Staff,DC=venue,DC=example",
+      "target": "CN=Production,OU=Groups,DC=venue,DC=example"
+    },
+    {
+      "kind": "CloudGroupAdd",
+      "user": "c704ed8a-22da-4dea-bce2-000000000001",
+      "target": "c704ed8a-22da-4dea-bce2-000000000011"
+    },
+    {
+      "kind": "CloudGroupRemove",
+      "user": "c704ed8a-22da-4dea-bce2-000000000002",
+      "target": "c704ed8a-22da-4dea-bce2-000000000011"
+    },
+    {
+      "kind": "CloudGroupAdd",
+      "user": "c704ed8a-22da-4dea-bce2-000000000002",
+      "target": "c704ed8a-22da-4dea-bce2-000000000012"
+    },
+    {
+      "kind": "CloudGroupRemove",
+      "user": "c704ed8a-22da-4dea-bce2-000000000003",
+      "target": "c704ed8a-22da-4dea-bce2-000000000012"
+    },
+    {
+      "kind": "LicenseRemove",
+      "user": "c704ed8a-22da-4dea-bce2-000000000003",
+      "target": "c704ed8a-22da-4dea-bce2-000000000020"
+    },
+    {
+      "kind": "LicenseAdd",
+      "user": "c704ed8a-22da-4dea-bce2-000000000001",
+      "target": "c704ed8a-22da-4dea-bce2-000000000020"
+    }
+  ],
+  "syncAfterActions": 6,
+  "state": {
+    "ad": [
+      {
+        "id": "S02",
+        "dn": "CN=Jules Reed,OU=Staff,DC=venue,DC=example",
+        "upn": "jules@venue.example",
+        "userAccountControl": 512,
+        "groups": [
+          "CN=Production,OU=Groups,DC=venue,DC=example"
+        ],
+        "badge": 102
+      },
+      {
+        "id": "S03",
+        "dn": "CN=Sam Cruz,OU=Staff,DC=venue,DC=example",
+        "upn": "sam@venue.example",
+        "userAccountControl": 514,
+        "groups": [
+          "CN=Book Club,OU=Groups,DC=venue,DC=example"
+        ],
+        "badge": 103
+      },
+      {
+        "id": "S04",
+        "dn": "CN=Alex Bell,OU=Staff,DC=venue,DC=example",
+        "upn": "alex@venue.example",
+        "userAccountControl": 512,
+        "groups": [
+          "CN=Ushers,OU=Groups,DC=venue,DC=example"
+        ],
+        "badge": 104
+      },
+      {
+        "id": "S01",
+        "dn": "CN=Casey Park,OU=Staff,DC=venue,DC=example",
+        "upn": "casey@venue.example",
+        "userAccountControl": 514,
+        "pendingActivation": true,
+        "groups": [
+          "CN=Box Office,OU=Groups,DC=venue,DC=example"
+        ]
+      }
+    ],
+    "cloud": [
+      {
+        "anchor": "S02",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000002",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000012"
+        ],
+        "directLicenses": [
+          "c704ed8a-22da-4dea-bce2-000000000020"
+        ]
+      },
+      {
+        "anchor": "S03",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000003",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000015"
+        ],
+        "directLicenses": []
+      },
+      {
+        "anchor": "S04",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000004",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000013"
+        ],
+        "directLicenses": []
+      },
+      {
+        "anchor": "S01",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000001",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000011"
+        ],
+        "directLicenses": [
+          "c704ed8a-22da-4dea-bce2-000000000020"
+        ]
+      }
+    ]
+  },
+  "seats": {
+    "capacity": 2,
+    "used": 2
+  },
+  "rerunActions": [],
+  "rerunState": {
+    "ad": [
+      {
+        "id": "S02",
+        "dn": "CN=Jules Reed,OU=Staff,DC=venue,DC=example",
+        "upn": "jules@venue.example",
+        "userAccountControl": 512,
+        "groups": [
+          "CN=Production,OU=Groups,DC=venue,DC=example"
+        ],
+        "badge": 102
+      },
+      {
+        "id": "S03",
+        "dn": "CN=Sam Cruz,OU=Staff,DC=venue,DC=example",
+        "upn": "sam@venue.example",
+        "userAccountControl": 514,
+        "groups": [
+          "CN=Book Club,OU=Groups,DC=venue,DC=example"
+        ],
+        "badge": 103
+      },
+      {
+        "id": "S04",
+        "dn": "CN=Alex Bell,OU=Staff,DC=venue,DC=example",
+        "upn": "alex@venue.example",
+        "userAccountControl": 512,
+        "groups": [
+          "CN=Ushers,OU=Groups,DC=venue,DC=example"
+        ],
+        "badge": 104
+      },
+      {
+        "id": "S01",
+        "dn": "CN=Casey Park,OU=Staff,DC=venue,DC=example",
+        "upn": "casey@venue.example",
+        "userAccountControl": 514,
+        "pendingActivation": true,
+        "groups": [
+          "CN=Box Office,OU=Groups,DC=venue,DC=example"
+        ]
+      }
+    ],
+    "cloud": [
+      {
+        "anchor": "S02",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000002",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000012"
+        ],
+        "directLicenses": [
+          "c704ed8a-22da-4dea-bce2-000000000020"
+        ]
+      },
+      {
+        "anchor": "S03",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000003",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000015"
+        ],
+        "directLicenses": []
+      },
+      {
+        "anchor": "S04",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000004",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000013"
+        ],
+        "directLicenses": []
+      },
+      {
+        "anchor": "S01",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000001",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000011"
+        ],
+        "directLicenses": [
+          "c704ed8a-22da-4dea-bce2-000000000020"
+        ]
+      }
+    ]
+  },
+  "verified": true
+}

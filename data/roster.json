@@ -1,0 +1,128 @@
+{
+  "sku": "c704ed8a-22da-4dea-bce2-000000000020",
+  "capacity": 2,
+  "stagedHireId": "S01",
+  "roles": {
+    "Box Office": {
+      "adGroup": "CN=Box Office,OU=Groups,DC=venue,DC=example",
+      "cloudGroup": "c704ed8a-22da-4dea-bce2-000000000011",
+      "licensed": true
+    },
+    "Production": {
+      "adGroup": "CN=Production,OU=Groups,DC=venue,DC=example",
+      "cloudGroup": "c704ed8a-22da-4dea-bce2-000000000012",
+      "licensed": true
+    },
+    "Ushers": {
+      "adGroup": "CN=Ushers,OU=Groups,DC=venue,DC=example",
+      "cloudGroup": "c704ed8a-22da-4dea-bce2-000000000013",
+      "licensed": false
+    }
+  },
+  "roster": [
+    {
+      "id": "S01",
+      "name": "Casey Park",
+      "upn": "casey@venue.example",
+      "cloudId": "c704ed8a-22da-4dea-bce2-000000000001",
+      "role": "Box Office",
+      "usageLocation": "US"
+    },
+    {
+      "id": "S02",
+      "name": "Jules Reed",
+      "upn": "jules@venue.example",
+      "cloudId": "c704ed8a-22da-4dea-bce2-000000000002",
+      "role": "Production",
+      "usageLocation": "US"
+    },
+    {
+      "id": "S03",
+      "name": "Sam Cruz",
+      "upn": "sam@venue.example",
+      "cloudId": "c704ed8a-22da-4dea-bce2-000000000003",
+      "role": "Departed",
+      "usageLocation": "US"
+    },
+    {
+      "id": "S04",
+      "name": "Alex Bell",
+      "upn": "alex@venue.example",
+      "cloudId": "c704ed8a-22da-4dea-bce2-000000000004",
+      "role": "Ushers",
+      "usageLocation": "US"
+    }
+  ],
+  "prior": {
+    "ad": [
+      {
+        "id": "S02",
+        "dn": "CN=Jules Reed,OU=Staff,DC=venue,DC=example",
+        "upn": "jules@venue.example",
+        "userAccountControl": 512,
+        "groups": [
+          "CN=Box Office,OU=Groups,DC=venue,DC=example"
+        ],
+        "badge": 102
+      },
+      {
+        "id": "S03",
+        "dn": "CN=Sam Cruz,OU=Staff,DC=venue,DC=example",
+        "upn": "sam@venue.example",
+        "userAccountControl": 512,
+        "groups": [
+          "CN=Production,OU=Groups,DC=venue,DC=example",
+          "CN=Book Club,OU=Groups,DC=venue,DC=example"
+        ],
+        "badge": 103
+      },
+      {
+        "id": "S04",
+        "dn": "CN=Alex Bell,OU=Staff,DC=venue,DC=example",
+        "upn": "alex@venue.example",
+        "userAccountControl": 512,
+        "groups": [
+          "CN=Ushers,OU=Groups,DC=venue,DC=example"
+        ],
+        "badge": 104
+      }
+    ],
+    "cloud": [
+      {
+        "anchor": "S02",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000002",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000011"
+        ],
+        "directLicenses": [
+          "c704ed8a-22da-4dea-bce2-000000000020"
+        ]
+      },
+      {
+        "anchor": "S03",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000003",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000012",
+          "c704ed8a-22da-4dea-bce2-000000000015"
+        ],
+        "directLicenses": [
+          "c704ed8a-22da-4dea-bce2-000000000020"
+        ]
+      },
+      {
+        "anchor": "S04",
+        "objectId": "c704ed8a-22da-4dea-bce2-000000000004",
+        "synced": true,
+        "usageLocation": "US",
+        "groups": [
+          "c704ed8a-22da-4dea-bce2-000000000013"
+        ],
+        "directLicenses": []
+      }
+    ]
+  }
+}
