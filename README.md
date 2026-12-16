@@ -1,47 +1,82 @@
 # Microsoft 365 & Active Directory Administration Lab
 
-[![Identity lab](https://github.com/agammann/m365-ad-admin-lab/actions/workflows/identity.yml/badge.svg)](https://github.com/agammann/m365-ad-admin-lab/actions/workflows/identity.yml)
+[![Identity lab](https://github.com/agammann/m365-ad-admin-lab/actions/workflows/identity.yml/badge.svg?branch=main)](https://github.com/agammann/m365-ad-admin-lab/actions/workflows/identity.yml)
 
-The box office has a new hire, an employee is moving to production, and a third has left. Both Microsoft 365 licenses are already assigned. Can the venue prepare the correct access before doors open without buying a seat or changing the fourth employee’s account?
+A venue has two Microsoft 365 seats, both in use. Casey starts in the box office, Jules moves to production, and Sam leaves. **Can Casey get a license without interrupting Jules’s access?**
 
-This offline lab uses PowerShell to compare a staff roster with fictional Active Directory and Microsoft Entra ID records. A separate C# tool builds and inspects directory and Microsoft Graph request objects in memory. No sign-in, tenant, domain controller or administrator rights are required. No requests are sent.
+PowerShell compares four fictional staff records with an in-memory directory. It stages the new account, updates groups and releases Sam’s seat before assigning it to Casey. A second pass checks that the same roster produces **zero additional changes**.
 
-**[Inspect the starting records](data/roster.json) · [See the complete result](example.json) · [Try the exercises](PRACTICE.md) · [Check the test runs](https://github.com/agammann/m365-ad-admin-lab/actions/workflows/identity.yml)**
+[Inspect the roster](data/roster.json) · [Read the full result](example.json) · [Try the practice cases](PRACTICE.md)
 
-## Expected handoff
+## Run the lab
 
-| Staff member | Change | Expected outcome |
-| --- | --- | --- |
-| Casey Park | New hire | Stage a disabled AD account for Box Office, prepare both group memberships and allocate the released seat. Activation is outside this exercise. |
-| Jules Reed | Transfer | Replace Box Office with Production in AD and in the separate cloud group. Keep the current license. |
-| Sam Cruz | Departure | Disable the AD account, remove the two managed Production memberships and release the direct license. Keep unrelated memberships visible for separate review. |
-| Alex Bell | No change | Keep the usher’s accounts, memberships and badge identical. No license is needed. |
-
-### Run with PowerShell 7.2 or later
-
-From the repository root, run the following commands. The PowerShell exercise has no module dependencies.
+Use a **PowerShell 7.2+** terminal with `pwsh` on your path. No tenant, domain controller, administrative rights or PowerShell modules are required. The exercise never sends a directory request.
 
 ```powershell
-pwsh -NoProfile -File ./Test-IdentityLab.ps1
+git clone https://github.com/agammann/m365-ad-admin-lab.git
+cd m365-ad-admin-lab
+```
+
+Without Git, [download the ZIP](https://github.com/agammann/m365-ad-admin-lab/archive/refs/heads/main.zip), extract it and open PowerShell in the folder containing `Invoke-IdentityLab.ps1`.
+
+```powershell
 $run = pwsh -NoProfile -File ./Invoke-IdentityLab.ps1 | ConvertFrom-Json
-$run.actions | Format-Table kind, user, target -AutoSize
-$run.seats
+if ($LASTEXITCODE -ne 0) { throw $run.error }
+$run.actions.Count
+$run.seats | Out-Host
 $run.rerunActions.Count
 ```
 
-The [test script](Test-IdentityLab.ps1) checks all 12 actions in order and compares every resulting record against the expected state. Six blocked scenarios and nine malformed rosters must return no actions. Role policies require a Boolean `licensed` value and one group identifier per directory. Surrounding whitespace in identifiers is rejected. The [planner](Invoke-IdentityLab.ps1) works on a copy. The checked-in roster stays unchanged.
+Look for **12 actions**, **2 of 2 seats used** and **0 actions on the second pass**. Keep this terminal open to explore `$run`. Starting the script again reloads the original roster.
 
-| Checkpoint | Expected evidence |
+## Follow the license
+
+The actions contain directory IDs. This command matches each cloud ID to a name in the roster so you can see the order of the handoff.
+
+```powershell
+$staff = Get-Content ./data/roster.json -Raw | ConvertFrom-Json
+$names = @{}
+foreach ($person in $staff.roster) { $names[$person.cloudId] = $person.name }
+$run.actions | Where-Object kind -like 'License*' |
+    Select-Object kind, @{Name='Employee'; Expression={ $names[$_.user] }}
+```
+
+```text
+kind          Employee
+----          --------
+LicenseRemove Sam Cruz
+LicenseAdd    Casey Park
+```
+
+| Employee | Expected result |
 | --- | --- |
-| Active Directory | 6 changes covering the staged hire, group changes and disabled departure |
-| Simulated synchronization | Each staff ID links to the expected fictional Entra object ID before cloud work begins |
-| Cloud groups | 4 changes to assigned memberships in cloud-managed groups |
-| Microsoft 365 | 1 removal followed by 1 assignment of the same SKU. Both seats are in use at the end |
-| Second pass | 0 additional actions, with the same final records |
+| Casey Park | A disabled AD account is staged for activation. Both Box Office memberships and a license are ready. |
+| Jules Reed | Production replaces Box Office in AD and in the separate cloud group. Jules keeps the existing seat. |
+| Sam Cruz | The AD account is disabled. The two managed Production memberships and the license are removed. Unrelated memberships remain for review. |
+| Alex Bell | The usher’s records, badge and memberships stay unchanged. |
 
-## Check the request objects
+The [planner](Invoke-IdentityLab.ps1) makes six AD changes, then checks each staff ID against its expected Entra object ID. Only then does it plan four changes to cloud-managed groups and two license changes. Compare `$run.state` with `$run.rerunState` to see the full records on each pass.
 
-The optional verifier needs the .NET 8 SDK. The first package restore requires internet access to NuGet. After that, the compiled verifier runs offline.
+## Test the failure path
+
+Run the [test suite](Test-IdentityLab.ps1) first. It checks the exact 12 actions, their order, the final records and the second pass. Six blocked scenarios and nine malformed rosters must return no actions.
+
+```powershell
+pwsh -NoProfile -File ./Test-IdentityLab.ps1
+```
+
+Now try `NoSeats`. Alex moves to Production, so three people need a license. **Exit 1 is the expected result for this command.**
+
+```powershell
+pwsh -NoProfile -File ./Invoke-IdentityLab.ps1 -Scenario NoSeats
+$LASTEXITCODE
+```
+
+The report should say `No seats available`, with `verified` set to `false`, an empty `actions` array and no proposed state. The original files stay unchanged. The [practice guide](PRACTICE.md) covers duplicate identities, sync failures, invalid locations and inactive accounts.
+
+## Verify the SDK requests (optional)
+
+Install the **.NET 8 SDK** for this step. The first restore downloads the locked packages from NuGet. Run these commands from the repository root.
 
 ```powershell
 dotnet restore contracts --locked-mode
@@ -49,14 +84,16 @@ dotnet build contracts -c Release --no-restore
 pwsh -NoProfile -File ./Invoke-IdentityLab.ps1 | dotnet run --project contracts --no-build -c Release
 ```
 
-The [verifier](contracts/Program.cs) checks the AD distinguished names, group membership changes and account flags in .NET directory request objects. It also builds Microsoft Graph SDK requests for membership and license changes and checks their paths, HTTP methods and bodies. It requires at least one request of each of the eight action types. The PowerShell tests above check the precise assignments and sequence.
+Expect `Verified 12 actions` followed by counts by type. The [C# verifier](contracts/Program.cs) builds AD requests and Microsoft Graph SDK requests in memory. It checks directory attributes, HTTP methods, paths and serialized bodies, and requires all eight action types. The PowerShell tests check the intended recipients and sequence.
 
-The [workflow](.github/workflows/identity.yml) compares the result with the saved example on Windows Server 2022 and Ubuntu, then removes the license release to check that the verifier rejects the missing action type.
+The [Windows Server and Ubuntu workflow](.github/workflows/identity.yml) also compares the result with [example.json](example.json) and removes one action type to make sure the verifier rejects an incomplete exercise.
 
-## What the exercise models
+## Assumptions and limits
 
-- **Group ownership.** AD roles and cloud roles have separate groups. The exercise never tries to edit an AD-managed group through Graph. See Microsoft’s [group source of authority](https://learn.microsoft.com/en-us/entra/identity/hybrid/how-to-group-source-of-authority-configure), [add member](https://learn.microsoft.com/en-us/graph/api/group-post-members?view=graph-rest-1.0) and [remove member](https://learn.microsoft.com/en-us/graph/api/group-delete-members?view=graph-rest-1.0) references.
-- **Licensing.** One fictional SKU has two directly assigned seats. The roster allows US and CA locations. The model excludes group-based licensing, service plan conflicts and any service provisioning delay. See [usage location prerequisites](https://learn.microsoft.com/en-us/microsoft-365/enterprise/assign-licenses-to-user-accounts-with-microsoft-365-powershell?view=o365-worldwide) and [assignLicense](https://learn.microsoft.com/en-us/graph/api/user-assignlicense?view=graph-rest-1.0).
-- **Account state.** The fixture uses only normal and disabled normal accounts. The new hire remains staged. The exercise does not create credentials, activate accounts or simulate sign-in. See [Microsoft’s account flag reference](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/useraccountcontrol-manipulate-account-properties).
+- AD groups and cloud groups have separate owners. The model uses assigned membership and direct licenses for one fictional SKU. It accepts US and CA usage locations.
+- The sync checkpoint matches local records. It cannot confirm live synchronization, sign-in, mailbox provisioning or service permissions. Account activation is outside the exercise.
+- Failed plans are discarded in memory. A failure across live services would require separate recovery procedures.
 
-The sync checkpoint is a local matching rule. This lab cannot verify live synchronization, real directory policies, tenant permissions, mailbox availability or service-side acceptance. Discarding a failed in-memory plan makes no guarantee that a live deployment could roll back multiple services together.
+### Microsoft references
+
+[Group ownership](https://learn.microsoft.com/en-us/entra/identity/hybrid/how-to-group-source-of-authority-configure) · [Account flags](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/useraccountcontrol-manipulate-account-properties) · [Usage location](https://learn.microsoft.com/en-us/microsoft-365/enterprise/assign-licenses-to-user-accounts-with-microsoft-365-powershell?view=o365-worldwide) · [Add member](https://learn.microsoft.com/en-us/graph/api/group-post-members?view=graph-rest-1.0) · [Remove member](https://learn.microsoft.com/en-us/graph/api/group-delete-members?view=graph-rest-1.0) · [Assign licenses](https://learn.microsoft.com/en-us/graph/api/user-assignlicense?view=graph-rest-1.0)
