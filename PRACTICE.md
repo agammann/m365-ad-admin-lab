@@ -52,6 +52,8 @@ $LASTEXITCODE
 
 The failure report deliberately omits the proposed state. Inspect the [scenario switch in the planner](Invoke-IdentityLab.ps1) to see which record changed in memory.
 
+Compare the `diagnostic` field for the two cases that return `Missing or mismatched sync`. In `Unsynced`, the identity matches but synchronization is incomplete. In `Mismatch`, the planner cannot match the staff anchor and expected cloud object ID to the same record.
+
 | Scenario | What changed | What to verify before retrying |
 | --- | --- | --- |
 | `NoSeats` | Alex also needs a Production license. | Three employees need seats and only two exist. Check allocation or capacity. |

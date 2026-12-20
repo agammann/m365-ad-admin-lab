@@ -3,6 +3,9 @@ param([string]$Scenario = 'Default')
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+$identityMismatch = 'No cloud record matches both the staff anchor and expected object ID'
+$incompleteSync = 'The matching cloud record is not marked as synced'
+
 function Assert-Unique($Values) {
     $seen = @{}
     foreach ($v in $Values) {
@@ -142,8 +145,11 @@ function Invoke-Reconciliation($InputState) {
             }
             $state.cloud += $c
         }
-        if (!$c -or $c.synced -isnot [bool] -or !$c.synced -or $c.objectId -cne $p.cloudId) {
-            throw 'Missing or mismatched sync'
+        if (!$c -or $c.objectId -cne $p.cloudId) {
+            throw $identityMismatch
+        }
+        if ($c.synced -isnot [bool] -or !$c.synced) {
+            throw $incompleteSync
         }
         # AD eligibility was checked above. Departures have no desired role.
         if ($job.role) {
@@ -216,6 +222,11 @@ catch {
     $reason = 'Invalid lab input'
     if ($_.Exception -is [System.Management.Automation.RuntimeException] -and
         $_.Exception.WasThrownFromThrowStatement) { $reason = $_.Exception.Message }
-    [ordered]@{actions=@(); verified=$false; error=$reason} | ConvertTo-Json
+    $failure = [ordered]@{actions=@(); verified=$false; error=$reason}
+    if ($reason -cin @($identityMismatch, $incompleteSync)) {
+        $failure.error = 'Missing or mismatched sync'
+        $failure.diagnostic = $reason
+    }
+    $failure | ConvertTo-Json
     exit 1
 }

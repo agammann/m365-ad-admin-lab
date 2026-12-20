@@ -95,6 +95,12 @@ try {
     foreach ($case in $failures.Keys) {
         $result = Invoke-Case $case 1
         Assert ($result.error -ceq $failures[$case] -and !$result.verified) "$case reason"
+        if ($case -eq 'Unsynced') {
+            Assert ($result.diagnostic -ceq 'The matching cloud record is not marked as synced') "$case diagnostic"
+        }
+        if ($case -eq 'Mismatch') {
+            Assert ($result.diagnostic -ceq 'No cloud record matches both the staff anchor and expected object ID') "$case diagnostic"
+        }
         Assert ($result.actions.Count -eq 0 -and 'state' -notin $result.psobject.Properties.Name) "$case rollback"
     }
     # Exercise invalid policies and IDs without modifying the checked-in roster.
