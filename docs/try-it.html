@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>License handoff · Microsoft 365 &amp; Active Directory Administration Lab</title>
+<style>
+* { box-sizing:border-box }
+:root { --blue:#154ec1; --ink:#142747; --muted:#4b607f; --line:#d4dfef; --pale:#e8f1ff }
+body { margin:0; color:var(--ink); background:#f5f8fd; font:16px/1.45 "Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums }
+header { background:white; border-bottom:1px solid var(--line) }
+header div,main { width:min(1120px,93%); margin:auto }
+.row,.brand,nav,.controls { display:flex; align-items:center; gap:12px }
+.row { justify-content:space-between; flex-wrap:wrap }
+header .row { min-height:68px; flex-wrap:nowrap; padding:12px 0 }
+.brand { font-size:18px; line-height:1.25; letter-spacing:-.35px }
+svg { flex-shrink:0 }
+a { text-underline-offset:4px; color:var(--blue) }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(32px,4vw,48px); letter-spacing:-.05em; line-height:1.16 }
+h2 { font-size:22px; letter-spacing:-.03em }
+small,.label { color:var(--muted); font-size:14px; font-weight:600 }
+.title { margin:28px 0 21px }
+.title p { color:var(--muted); margin-top:6px }
+button,select { border-radius:6px; padding:10px 15px; border:1px solid #a5b7d2; font:inherit; color:var(--ink); background:white; cursor:pointer }
+button { font-weight:600 }
+button:hover:not(:disabled),select:hover { background:var(--pale); border-color:var(--blue) }
+button:disabled { color:#64748b; background:#eff3f9; cursor:default }
+:focus-visible { outline:3px solid #ab3b00; outline-offset:3px }
+.panel { background:white; border:1px solid var(--line); border-radius:12px; box-shadow:0 5px 12px #1d396209; overflow:hidden }
+.handoff { display:grid; grid-template-columns:1.15fr 1fr; align-items:stretch }
+.flow { padding:24px 28px; background:#102d64; color:white }
+#usage { font-size:18px; font-weight:600 }
+#status { color:#c7ddff }
+#map { display:grid; grid-template-columns:repeat(3,1fr); gap:8px 0; text-align:center; margin:16px 0 }
+.stage { font-size:14px; font-weight:bold; color:#c0d5fa; border-bottom:2px solid #5576a9; padding:5px 0 }
+.stage.on { color:white; border-color:#78e5cc }
+.slot { background:#25477d; color:#e7f0ff; padding:11px 1px; font-weight:600; border-right:1px solid #102d64 }
+.slot.on { background:#e1ebff; color:#18366b }
+.slot.free { background:transparent; border:1px dashed #96abd3; color:white }
+.slot.new { background:#78e5cc; color:#102d54 }
+#story { max-width:56ch }
+.review { display:flex; flex-direction:column; justify-content:center; padding:22px 28px; gap:9px }
+#action { font-size:25px }
+#detail { min-height:2.9em; color:var(--muted) }
+#step { width:100%; margin:0; accent-color:var(--blue); cursor:pointer; height:28px }
+.controls { flex-wrap:wrap; gap:8px }
+#rerun { background:var(--blue); color:white; border-color:var(--blue) }
+#rerun:hover { background:#153a8c }
+#alert { background:#fff3df; padding:24px; color:#763006; display:flex; flex-direction:column; justify-content:center; gap:10px }
+[hidden] { display:none!important }
+.lower { display:grid; grid-template-columns:1.45fr 1fr; gap:24px; margin-top:26px; align-items:start }
+.lower h2 { margin-bottom:12px }
+table { border-collapse:collapse; width:100%; text-align:left }
+th,td { padding:15px 14px; border-bottom:1px solid var(--line) }
+th { font-size:14px; color:var(--muted); background:#f0f5fc }
+td:first-child { font-weight:600 }
+td small { display:block; font-weight:400 }
+td:last-child { color:var(--blue); font-weight:600 }
+tr:last-child td { border:0 }
+tr.active { background:var(--pale); box-shadow:inset 4px 0 var(--blue) }
+.note { padding:16px 2px; color:var(--muted) }
+#log button { border:0; border-radius:0; border-bottom:1px solid var(--line); width:100%; text-align:left; display:grid; grid-template-columns:30px 1fr; padding:10px 13px; font-weight:400 }
+#log [aria-current=step] { background:var(--pale); box-shadow:inset 4px 0 var(--blue) }
+#log small { align-self:center }
+#log p { padding:12px; color:var(--muted); background:#f0f5fc }
+footer { margin:28px 0; border-top:1px solid var(--line); padding-top:18px; color:var(--muted) }
+@media(max-width:980px) {
+ .lower { grid-template-columns:1fr }
+ .review,.flow { padding:18px }
+ .controls button { padding:10px 12px }
+}
+@media(max-width:800px) {
+ .handoff { grid-template-columns:1fr }
+ .brand { font-size:16px; gap:8px }
+ nav { width:100% }
+ select { min-width:0; flex:1 }
+ .title { margin:18px 0 14px }
+ #map { margin:8px 0 12px }
+ .slot { padding:8px 0 }
+ #detail { min-height:4.35em }
+ .review { gap:6px }
+ .controls { gap:6px }
+ button,select { padding:9px }
+ .lower { gap:10px; margin-top:18px }
+}
+@media(max-width:580px) {
+ .brand { font-size:15px }
+ .brand svg { width:26px }
+ thead { display:none }
+ tr { display:grid; grid-template-columns:1fr 1fr; padding:10px 14px; border-bottom:1px solid var(--line); gap:7px }
+ td { display:block; border:0; padding:0 }
+ td:first-child { grid-column:span 2; display:flex; align-items:center; justify-content:space-between }
+ td:not(:first-child)::before { content:attr(data-label); display:block; font-size:14px; color:var(--muted); font-weight:500 }
+ .review,.flow { padding:15px }
+ #action { font-size:22px }
+}
+</style>
+</head>
+<body>
+<header><div class="row">
+  <strong class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="#154ec1" aria-hidden="true">
+      <path d="M16 9h2v7h11v9h-2v-7H7v7H5v-9h11z"/>
+      <rect x="11" width="12" height="12" rx="3"/><rect y="22" width="12" height="12" rx="3"/>
+      <rect x="22" y="22" width="12" height="12" rx="3" fill="#18786d"/>
+    </svg>
+    Microsoft 365 &amp; Active Directory Administration Lab
+  </strong>
+  <a href="https://github.com/agammann/m365-ad-admin-lab">GitHub</a>
+</div></header>
+<main>
+  <div class="row title">
+    <div><h1>License handoff</h1><p>Fictional venue roster · Local simulation with no directory connection</p></div>
+    <nav aria-label="Practice cases">
+      <select id="scenario" aria-label="Practice case">
+        <option value="default">Standard roster</option>
+        <option value="NoSeats">Alex joins Production</option>
+        <option value="Unsynced">Jules is unsynced</option>
+      </select>
+      <button id="reset">Reset</button>
+    </nav>
+  </div>
+  <section class="panel handoff" aria-label="Seat allocation">
+    <div class="flow">
+      <div class="row"><strong id="usage"></strong><small id="status"></small></div>
+      <div id="map"></div>
+      <p id="story"></p>
+    </div>
+    <div id="alert" hidden><h2 id="error"></h2><p id="cause"></p><b>0 actions · No proposed state</b></div>
+    <div class="review" id="review">
+      <div class="row"><label class="label" for="step" id="pass"></label><small id="kind"></small></div>
+      <h2 id="action"></h2>
+      <p id="detail"></p>
+      <input type="range" min="0" max="12" id="step" aria-label="Replay first pass">
+      <div class="controls">
+        <button id="back">Previous</button><button id="next">Next</button><button id="rerun">Run again</button>
+      </div>
+    </div>
+  </section>
+  <div class="lower">
+    <section>
+      <h2 id="heading">Directory after pass 1</h2>
+      <div class="panel">
+        <table aria-labelledby="heading">
+          <thead><tr><th>Staff</th><th>AD group</th><th>Cloud group</th><th>AD account</th><th>Seat</th></tr></thead>
+          <tbody id="staff"></tbody>
+        </table>
+      </div>
+      <p class="note">Box Office and Production require a license. Ushers do not. Staged means disabled pending activation. Sam keeps Book Club in AD and a separate unmanaged cloud group for review.</p>
+    </section>
+    <section>
+      <h2 id="logTitle"></h2>
+      <div class="panel" id="log"></div>
+    </section>
+  </div>
+  <footer class="row"><span>Browser model of the PowerShell planner for three fixed cases</span>
+    <a href="https://github.com/agammann/m365-ad-admin-lab/blob/88eb4caeebe6084d6f57e80f6f36d49e3561c4f4/data/roster.json">Roster</a><a href="https://github.com/agammann/m365-ad-admin-lab/blob/88eb4caeebe6084d6f57e80f6f36d49e3561c4f4/example.json">Recorded run</a><a href="https://github.com/agammann/m365-ad-admin-lab/blob/88eb4caeebe6084d6f57e80f6f36d49e3561c4f4/Invoke-IdentityLab.ps1">Planner</a>
+  </footer>
+  <div role="status" aria-live="polite" id="live" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></div>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const slider = el("step");
+const box = "Box Office", prod = "Production", usher = "Ushers";
+const names = ["Casey Park", "Jules Reed", "Sam Cruz", "Alex Bell"];
+const roles = ["Joiner", "Mover", "Leaver", "Unchanged"];
+const capacity = 2;
+// Projection of data/roster.json. Only managed memberships appear in the table.
+const prior = [null, box, prod, usher].map((group,i) => ({
+  ad:group, cloud:group, account:i ? "Enabled" : "Absent", seat:i === 1 || i === 2
+}));
+const count = state => state.filter(p => p.seat).length;
+const first = i => names[i].split(" ")[0];
+
+function plan(input, scenario) {
+  const state = structuredClone(input);
+  const wanted = [box, prod, null, scenario === "NoSeats" ? prod : usher];
+  const actions = [];
+  function record(kind, i, title, detail) {
+    actions.push({kind, i, title, detail, state:structuredClone(state)});
+  }
+  function membership(i, key, directory) {
+    const p = state[i], group = wanted[i];
+    const where = key === "ad" ? "AD" : "the cloud directory";
+    if (p[key] === group) return;
+    if (p[key]) {
+      const old = p[key];
+      p[key] = null;
+      record(directory+"GroupRemove", i, "Remove " + old, names[i] + " leaves the " + old + " group in " + where + ".");
+    }
+    if (group) {
+      p[key] = group;
+      record(directory+"GroupAdd", i, "Add " + group, names[i] + " joins the " + group + " group in " + where + ".");
+    }
+  }
+  state.forEach((p,i) => {
+    if (i === 0 && p.account === "Absent") {
+      p.account = "Staged";
+      record("AdCreate",i,"Stage Casey’s account","Create a disabled AD account with activation pending.");
+    }
+    if (!wanted[i] && p.account === "Enabled") {
+      p.account = "Disabled";
+      record("AdDisable",i,"Disable Sam’s account","Sam has left the venue. Group and license removal follow.");
+    }
+    membership(i,"ad","Ad");
+  });
+  // The sample's sync check occurs after AD work. Discard all changes on failure.
+  if (scenario === "Unsynced") return {error:"Missing or mismatched sync", cause:"Jules’s matching cloud record is not marked as synced. The planner discards all staged changes.",actions:[]};
+  const licensed = i => [box,prod].includes(wanted[i]);
+  state.forEach((p,i) => {
+    membership(i,"cloud","Cloud");
+    if (p.seat && !licensed(i)) {
+      p.seat = false;
+      record("LicenseRemove",i,"Release Sam’s seat","One seat is now free for Casey. Jules still has a license.");
+    }
+  });
+  for (const [i,p] of state.entries()) {
+    if (licensed(i) && !p.seat) {
+      if (count(state) >= capacity) return {error:"No seats available", cause:"Alex moves to Production. Casey, Jules and Alex need three licenses. The planner discards the entire plan.",actions:[]};
+      p.seat = true;
+      record("LicenseAdd",i,"Assign Casey’s seat","Casey gets the released license. Run the same roster again to check for further changes.");
+    }
+  }
+  return {actions,state};
+}
+
+function node(tag, text, cls="") {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  item.className = cls;
+  return item;
+}
+let run;
+function show(index, again=false) {
+  const blocked = Boolean(run.error);
+  const action = run.actions[index-1];
+  const second = again ? plan(run.state,"default") : null;
+  const current = second?.state || action?.state || prior;
+  const end = index === run.actions.length && !blocked;
+  slider.value = index;
+  slider.setAttribute("aria-valuetext", index ? "Action " + index + " of 12" : "Starting roster");
+  el("review").hidden = blocked;
+  el("alert").hidden = !blocked;
+  el("error").textContent = run.error || "";
+  el("cause").textContent = run.cause || "";
+  el("usage").textContent = count(current) + " of 2 seats used";
+  el("status").textContent = blocked ? "Plan blocked" : again ? "Second pass" : end ? "First pass" : "Replay";
+  const map = el("map");
+  map.replaceChildren();
+  const active = index < 11 ? 0 : index-10;
+  const stages = blocked ? ["Starting roster"] : ["Start","11 · Release","12 · Assign"];
+  map.style.gridTemplateColumns = "repeat("+stages.length+",1fr)";
+  stages.forEach((title,i) => map.append(node("span",title,"stage" + (i===active ? " on" : ""))));
+  for (const row of [["Sam","Free","Casey"],["Jules","Jules","Jules"]]) {
+    stages.forEach((_,i) => map.append(node("span",row[i],"slot" +
+      (i === active ? " on" : "") + (row[i]==="Free" ? " free" : row[i]==="Casey" && end ? " new" : ""))));
+  }
+  el("story").textContent = blocked ? "Sam and Jules keep both seats. The original directory stays unchanged." :
+    "Sam releases a seat before Casey gets it. Jules keeps access while moving from Box Office to Production.";
+  el("pass").textContent = again ? "Pass 2" : "Action " + index + " of 12";
+  el("kind").textContent = again ? "Same roster" : action?.kind || "Starting roster";
+  el("action").textContent = again ? second.actions.length + " additional actions" : action?.title || "Both seats occupied";
+  el("detail").textContent = again ? (JSON.stringify(current) === JSON.stringify(run.state) ?
+    "Both passes end with identical modeled records. No groups, accounts or seats need to change." : "Directory records differ.") :
+    action?.detail || "Sam and Jules hold both licenses. Casey needs a Box Office account and a seat.";
+  el("back").disabled = !index;
+  el("next").disabled = end;
+  el("rerun").textContent = again ? "Show pass 1" : end ? "Run again" : "Finish pass";
+  el("back").onclick = () => {
+    show(index-1);
+    if (el("back").disabled) el("next").focus();
+  };
+  el("next").onclick = () => {
+    show(index+1);
+    if (el("next").disabled) el("rerun").focus();
+  };
+  el("rerun").onclick = () => show(12,end && !again);
+  el("heading").textContent = !index ? "Original directory" : end ? "Directory after pass " + (again ? 2 : 1) : "Directory after action " + index;
+  const staff = el("staff");
+  staff.replaceChildren();
+  current.forEach((p,i) => {
+    const row = node("tr","",!again && action?.i === i ? "active" : "");
+    const person = node("td",names[i]);
+    person.append(node("small",i===3 && el("scenario").value==="NoSeats" ? "Mover" : roles[i]));
+    row.append(person);
+    [p.ad || "None",p.cloud || "None",p.account,p.seat ? "Used" : "None"].forEach((v,j) => {
+      const cell = node("td",v);
+      cell.dataset.label = ["AD group","Cloud group","AD account","Seat"][j];
+      row.append(cell);
+    });
+    staff.append(row);
+  });
+  for (const [i,b] of [...el("log").querySelectorAll("button")].entries()) {
+    b.setAttribute("aria-current", !again && i+1===index ? "step" : "false");
+  }
+  el("live").textContent = (blocked ? el("alert").innerText : el("pass").textContent + " " +
+    el("action").textContent + ". " + el("detail").textContent) + " " + el("usage").textContent;
+}
+
+function start() {
+  run = plan(prior,el("scenario").value);
+  el("logTitle").textContent = "First pass · " + run.actions.length + " actions";
+  const log = el("log");
+  log.replaceChildren();
+  if (run.error) log.append(node("p","The failed plan returns an empty action list. Choose the standard roster to replay the handoff."));
+  run.actions.forEach((a,i) => {
+    if (i===6) log.append(node("p","Local sync check · Staff anchors and expected cloud IDs match."));
+    const b = node("button","");
+    b.append(node("small",String(i+1).padStart(2,"0")),first(a.i) + " · " + a.kind +
+      (a.kind.includes("Group") ? " · " + a.title.split(" ").slice(1).join(" ") : ""));
+    b.onclick = () => { show(i+1); slider.focus(); slider.scrollIntoView({block:"center"}); };
+    log.append(b);
+  });
+  show(run.actions.length);
+}
+slider.oninput = () => show(Number(slider.value));
+el("scenario").onchange = start;
+el("reset").onclick = () => { el("scenario").value="default"; start(); };
+start();
+</script>
+</body>
+</html>

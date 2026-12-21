@@ -4,6 +4,8 @@
 
 A venue has two Microsoft 365 seats, both in use. Casey starts in the box office, Jules moves to production, and Sam leaves. **Can Casey get a license without interrupting Jules’s access?**
 
+**[Reassign the two licenses](https://project-demos.alx21.chatgpt.site/m365-ad-admin-lab/)** · [Demo source](https://github.com/agammann/m365-ad-admin-lab/blob/main/docs/try-it.html)
+
 PowerShell compares four fictional staff records with an in-memory directory. It stages the new account, updates groups and releases Sam’s seat before assigning it to Casey. A second pass checks that the same roster produces **zero additional changes**.
 
 [Inspect the roster](data/roster.json) · [Read the full result](example.json) · [Try the practice cases](PRACTICE.md)
