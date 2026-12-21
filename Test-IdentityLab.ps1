@@ -105,6 +105,11 @@ try {
     }
     # Exercise invalid policies and IDs without modifying the checked-in roster.
     $invalid = [ordered]@{
+        ArraySku = { $copy.sku = @($copy.sku) }
+        ArrayName = { $copy.roster[0].name = @($copy.roster[0].name) }
+        StringControl = { $copy.prior.ad[0].userAccountControl = '512' }
+        NullAdGroups = { $copy.prior.ad[2].groups = $null }
+        NullCloudGroups = { $copy.prior.cloud[2].groups = $null }
         StringLicense = { $copy.roles.Production.licensed = 'false' }
         NullLicense = { $copy.roles.Production.licensed = $null }
         MissingLicense = { $copy.roles.Production.psobject.Properties.Remove('licensed') }
@@ -133,7 +138,7 @@ try {
         Remove-Item -LiteralPath $created.FullName -Recurse -Force
     }
     Assert ((Get-Content -Raw (Join-Path $PSScriptRoot 'data/roster.json')) -ceq $raw) 'fixture unchanged'
-    'PASS: 12 ordered actions, complete state, seats, convergence and 6 failure cases plus 9 invalid rosters'
+    "PASS: 12 ordered actions, complete state, seats, convergence and 6 failure cases plus $($invalid.Count) invalid rosters"
     exit 0
 }
 catch {

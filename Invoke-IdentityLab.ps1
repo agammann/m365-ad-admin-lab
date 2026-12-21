@@ -27,6 +27,13 @@ function Get-StaffDn($Person) {
 
 function Test-Inputs($State) {
     $staff = $lab.roster
+    if ($lab.sku -isnot [string]) { throw 'Invalid SKU' }
+    foreach ($p in $staff) {
+        if ($p.id -isnot [string] -or $p.name -isnot [string] -or
+            $p.upn -isnot [string] -or $p.cloudId -isnot [string]) {
+            throw 'Invalid staff identity'
+        }
+    }
     Assert-Unique $staff.id
     Assert-Unique $staff.name
     Assert-Unique $staff.upn
@@ -43,8 +50,16 @@ function Test-Inputs($State) {
     Assert-Unique $State.ad.upn
     Assert-Unique $State.cloud.anchor
     Assert-Unique $State.cloud.objectId
-    foreach ($a in $State.ad) { Assert-Unique $a.groups }
+    foreach ($a in $State.ad) {
+        if ($a.groups -isnot [array] -or $a.userAccountControl -isnot [long]) {
+            throw 'Invalid AD record'
+        }
+        Assert-Unique $a.groups
+    }
     foreach ($c in $State.cloud) {
+        if ($c.groups -isnot [array] -or $c.directLicenses -isnot [array]) {
+            throw 'Invalid cloud record'
+        }
         Assert-Guid $c.objectId
         Assert-Unique $c.groups
         Assert-Unique $c.directLicenses
