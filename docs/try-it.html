@@ -154,6 +154,11 @@ footer { margin:28px 0; border-top:1px solid var(--line); padding-top:18px; colo
       <div class="panel" id="log"></div>
     </section>
   </div>
+  <section class="panel" style="padding:1rem;margin:1rem 0" aria-label="Editable roster exercise">
+    <h2>Try your own fictional roster</h2><p class="note">Choose current seats and desired groups. This illustrative exercise plans release before assignment; it is not a directory or the full PowerShell planner.</p>
+    <label>Available licenses <input id="capacityCustom" type="number" min="0" max="4" step="1" value="2" style="width:5rem"></label>
+    <div id="customRoster"></div><p id="customResult" role="status" aria-live="polite"></p>
+  </section>
   <footer class="row"><span>Browser model of the PowerShell planner for three fixed cases</span>
     <a href="https://github.com/agammann/m365-ad-admin-lab/blob/88eb4caeebe6084d6f57e80f6f36d49e3561c4f4/data/roster.json">Roster</a><a href="https://github.com/agammann/m365-ad-admin-lab/blob/88eb4caeebe6084d6f57e80f6f36d49e3561c4f4/example.json">Recorded run</a><a href="https://github.com/agammann/m365-ad-admin-lab/blob/88eb4caeebe6084d6f57e80f6f36d49e3561c4f4/Invoke-IdentityLab.ps1">Planner</a>
   </footer>
@@ -317,7 +322,37 @@ function start() {
 }
 slider.oninput = () => show(Number(slider.value));
 el("scenario").onchange = start;
-el("reset").onclick = () => { el("scenario").value="default"; start(); };
+function customRoster() {
+  const host=el('customRoster'); host.replaceChildren();
+  names.forEach((name,i)=>{
+    const row=node('p','');
+    const group=document.createElement('select'); group.id='customGroup'+i; group.setAttribute('aria-label',name+' desired group');
+    for (const value of ['',box,prod,usher]) group.add(new Option(value || 'No group',value));
+    group.value=[box,prod,'',usher][i];
+    const seat=document.createElement('input'); seat.type='checkbox'; seat.id='customSeat'+i; seat.checked=prior[i].seat;
+    const label=node('label',''); label.append(seat,' Current seat');
+    row.append(name+' · ',group,' ',label); host.append(row);
+    group.onchange=seat.onchange=customPlan;
+  });
+  customPlan();
+}
+function customPlan() {
+  const cap=el('capacityCustom'); const limit=Number(cap.value);
+  const held=names.map((_,i)=>el('customSeat'+i).checked);
+  const wanted=names.map((_,i)=>[box,prod].includes(el('customGroup'+i).value));
+  const release=names.filter((_,i)=>held[i]&&!wanted[i]);
+  const assign=names.filter((_,i)=>!held[i]&&wanted[i]);
+  const total=wanted.filter(Boolean).length;
+  const current=held.filter(Boolean).length;
+  if (!/^\d+$/.test(cap.value)||!cap.checkValidity()||current>limit||total>limit) {
+    el('customResult').textContent='Plan blocked · existing allocations or desired licensed groups exceed available seats. No proposed changes.';
+  } else {
+    el('customResult').textContent=`Plan fits · ${total}/${limit} seats. Release first: ${release.join(', ')||'none'}. Then assign: ${assign.join(', ')||'none'}. No live access changed.`;
+  }
+}
+el('capacityCustom').oninput=customPlan;
+el("reset").onclick = () => { el("scenario").value="default"; start(); el('capacityCustom').value='2'; customRoster(); };
+customRoster();
 start();
 </script>
 </body>
