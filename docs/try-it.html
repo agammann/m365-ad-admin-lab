@@ -95,6 +95,12 @@ footer { margin:28px 0; border-top:1px solid var(--line); padding-top:18px; colo
  .review,.flow { padding:15px }
  #action { font-size:22px }
 }
+.guide { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 18px; padding:14px 18px; margin:0 0 18px; background:var(--pale); border:1px solid var(--line); border-radius:9px }
+.guide h2 { font-size:19px }
+.guide p { color:var(--muted); margin-top:3px }
+.guide .start { background:var(--blue); color:white; border-color:var(--blue) }
+.guide .start:hover { background:#153a8c }
+.guide .controls { gap:12px }
 </style>
 </head>
 <body>
@@ -121,6 +127,10 @@ footer { margin:28px 0; border-top:1px solid var(--line); padding-top:18px; colo
       <button id="reset">Reset</button>
     </nav>
   </div>
+  <section class="guide" aria-labelledby="guideTitle">
+    <div><h2 id="guideTitle">Start here</h2><p>Replay the standard handoff from action 0. Use Next to watch a seat release before assignment, then run it again.</p></div>
+    <div class="controls"><button class="start" id="startGuide">Start the handoff</button><a href="#customExercise">Try your own roster</a></div>
+  </section>
   <section class="panel handoff" aria-label="Seat allocation">
     <div class="flow">
       <div class="row"><strong id="usage"></strong><small id="status"></small></div>
@@ -154,7 +164,7 @@ footer { margin:28px 0; border-top:1px solid var(--line); padding-top:18px; colo
       <div class="panel" id="log"></div>
     </section>
   </div>
-  <section class="panel" style="padding:1rem;margin:1rem 0" aria-label="Editable roster exercise">
+  <section class="panel" id="customExercise" style="padding:1rem;margin:1rem 0" aria-label="Editable roster exercise">
     <h2>Try your own fictional roster</h2><p class="note">Choose current seats and desired groups. This illustrative exercise plans release before assignment; it is not a directory or the full PowerShell planner.</p>
     <label>Available licenses <input id="capacityCustom" type="number" min="0" max="4" step="1" value="2" style="width:5rem"></label>
     <div id="customRoster"></div><p id="customResult" role="status" aria-live="polite"></p>
@@ -320,6 +330,12 @@ function start() {
   });
   show(run.actions.length);
 }
+el("startGuide").onclick = () => {
+  el("scenario").value = "default";
+  start();
+  show(0);
+  el("next").focus();
+};
 slider.oninput = () => show(Number(slider.value));
 el("scenario").onchange = start;
 function customRoster() {
