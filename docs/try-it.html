@@ -346,6 +346,7 @@ function customRoster() {
     for (const value of ['',box,prod,usher]) group.add(new Option(value || 'No group',value));
     group.value=[box,prod,'',usher][i];
     const seat=document.createElement('input'); seat.type='checkbox'; seat.id='customSeat'+i; seat.checked=prior[i].seat;
+    seat.setAttribute('aria-label','Current seat for '+name);
     const label=node('label',''); label.append(seat,' Current seat');
     row.append(name+' · ',group,' ',label); host.append(row);
     group.onchange=seat.onchange=customPlan;

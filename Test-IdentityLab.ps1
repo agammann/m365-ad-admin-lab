@@ -137,6 +137,9 @@ try {
     finally {
         Remove-Item -LiteralPath $created.FullName -Recurse -Force
     }
+    # The browser practice roster is separate from the recorded planner.
+    $preview = Get-Content -Raw (Join-Path $PSScriptRoot 'docs/try-it.html')
+    Assert ($preview.Contains("seat.setAttribute('aria-label','Current seat for '+name);")) 'practice seat checkbox includes staff name'
     Assert ((Get-Content -Raw (Join-Path $PSScriptRoot 'data/roster.json')) -ceq $raw) 'fixture unchanged'
     "PASS: 12 ordered actions, complete state, seats, convergence and 6 failure cases plus $($invalid.Count) invalid rosters"
     exit 0
