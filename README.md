@@ -61,7 +61,7 @@ The [planner](Invoke-IdentityLab.ps1) makes six AD changes, then checks each sta
 
 ## Test the failure path
 
-Run the [test suite](Test-IdentityLab.ps1) first. It checks the exact 12 actions, their order, the final records and the second pass. Six blocked scenarios and nine malformed rosters must return no actions.
+Run the [test suite](Test-IdentityLab.ps1) first. It checks the exact 12 actions, their order, the final records and the second pass. Each blocked scenario and malformed roster must return no actions. The final line reports how many cases passed.
 
 ```powershell
 pwsh -NoProfile -File ./Test-IdentityLab.ps1
